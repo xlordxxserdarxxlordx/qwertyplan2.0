@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYCLASH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-2: #1f1f1f;
+      --border: #2c2c2c;
+      --text: #f5f5f5;
+      --muted: #8a8a8a;
+      --wrong: #d94c4c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .slogan {
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav, .seg, .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .right-controls {
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    button.active, .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      background: #e0e0e0;
+      color: var(--bg);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Controls & Toolbars */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    select, input[type="text"], input[type="password"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="password"]:focus {
+      border-color: var(--text);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface);
+    }
+
+    /* Stats Grid */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 3px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-family: "Consolas", "Courier New", monospace;
+    }
+
+    /* Race Track */
+    .tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .track {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 3px;
+    }
+
+    .track-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .track-meta {
+      color: var(--muted);
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.78rem;
+    }
+
+    .track-lane {
+      position: relative;
+      height: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+      transition: width 0.12s linear;
+    }
+
+    .track-fill.opp {
+      background: #6c6c6c;
+    }
+
+    .finish-line {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--text);
+      opacity: 0.6;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 3px;
+      margin-bottom: 16px;
+    }
+
+    .banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-radius: 3px;
+      margin-bottom: 14px;
+    }
+
+    .words {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.32rem;
+      line-height: 2;
+      color: var(--muted);
+      min-height: 112px;
+      margin-bottom: 14px;
+      user-select: none;
+      word-break: break-word;
+    }
+
+    .ch-ok {
+      color: var(--text);
+    }
+
+    .ch-err {
+      color: var(--wrong);
+      text-decoration: underline;
+    }
+
+    .ch-cur {
+      border-left: 2px solid var(--text);
+    }
+
+    .type-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.05rem;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .type-input:focus {
+      border-color: var(--text);
+    }
+
+    .type-input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .countdown-bar {
+      text-align: center;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 10px;
+      margin-bottom: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    /* Tables & Lists */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .empty-row {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 10px;
+    }
+
+    .roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .roster-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 3px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+    .hidden { display: none !important; }
+
+    /* Interactive 9-Step Tutorial Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 560px;
+      padding: 24px;
+      border-radius: 3px;
+    }
+
+    .tut-progress-track {
+      height: 4px;
+      background: var(--surface-2);
+      margin: 12px 0 18px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .tut-progress-fill {
+      height: 100%;
+      background: var(--text);
+      width: 11%;
+      transition: width 0.2s ease;
+    }
+
+    .tut-diagram {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin: 14px 0;
+      border-radius: 3px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .tut-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 680px) {
+      .shell { padding: 14px; }
+      .words { font-size: 1.08rem; line-height: 1.85; }
+      button { padding: 7px 10px; font-size: 0.78rem; }
+    }
+  </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Lexend:wght@400;600&display=swap">
+<style>
+body{font-family:Lexend,system-ui,sans-serif!important;background:radial-gradient(900px 420px at 50% -120px,color-mix(in srgb,var(--accent) 22%,transparent),transparent),var(--bg)!important;background-attachment:fixed!important}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:10px;z-index:50;background:repeating-conic-gradient(var(--text) 0 25%,var(--bg) 0 50%) 0 0/10px 10px}
+header{padding-top:22px!important;row-gap:12px}
+header h1,#gate h1,h2,.stat-val{font-family:"Russo One",Lexend,sans-serif!important}
+header h1{font-size:2.2rem!important;font-style:italic;letter-spacing:.02em;text-shadow:3px 3px 0 color-mix(in srgb,var(--accent) 60%,transparent)}
+button,select,input[type=number]{font-family:inherit;border-radius:9px!important;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+button{box-shadow:0 4px 0 color-mix(in srgb,var(--muted) 45%,var(--bg));transition:transform .08s,box-shadow .08s;cursor:pointer;margin-bottom:4px}
+button:hover{border-color:var(--accent)!important}
+button:active{transform:translateY(4px);box-shadow:0 0 0 transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+select,input[type=number]{padding:7px 10px}
+input[type=range]{accent-color:var(--accent)}
+.nav,.seg{background:none!important;border:0!important;gap:8px!important;flex-wrap:wrap;overflow:visible!important}
+.panel,#hero,#arena,.track,.lb{border-radius:16px!important;border:1px solid var(--border)!important}
+.panel,#hero{box-shadow:0 14px 34px #0004}
+#hero{margin-bottom:14px}
+#words{padding:14px 6px}
+#inp,#ginp{border-radius:12px!important;border:2px solid var(--border)!important;font-size:1.1rem!important}
+#inp:focus,#ginp:focus{border-color:var(--accent)!important}
+.stat-val{color:var(--accent)}
+.track-fill{background:linear-gradient(90deg,transparent,var(--accent))!important}
+.track-fill.opp{background:linear-gradient(90deg,transparent,var(--muted))!important}
+#countdown-bar{font-family:"Russo One",sans-serif;font-size:3.5rem!important;color:var(--accent)}
+.lb:first-of-type{border-color:var(--accent)!important}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <!-- TOP NAVIGATION -->
+    <header class="topbar">
+      <div>
+        <div class="brand">KEYCLASH</div>
+        <div class="slogan" data-t="slogan">PLAY TO WIN. TYPE TO IMPROVE.</div>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button class="nav-btn active" data-view="race" data-t="navOriginal">Original</button>
+        <button class="nav-btn" data-view="bot" data-t="navBot">Bot Battle</button>
+        <button class="nav-btn" data-view="live" data-t="navLive">Live Race</button>
+        <button class="nav-btn" data-view="learn" data-t="navLearn">Learn Keys</button>
+        <button class="nav-btn" data-view="profile" data-t="navProfile">Profile</button>
+        <button class="nav-btn" data-view="settings" data-t="navSettings">Settings</button>
+      </nav>
+
+      <div class="right-controls">
+        <div class="seg" id="lang-seg">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="uz">UZ</button>
+          <button class="lang-btn" data-lang="ru">RU</button>
+        </div>
+        <button id="open-tut-btn" data-t="tutorialBtn">Tutorial</button>
+      </div>
+    </header>
+
+    <!-- SHARED TYPING / RACE VIEW (Original, Bot Battle, Live Race, Learn Keys) -->
+    <section id="view-race" class="view active">
+      <div class="toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;" id="content-controls">
+          <select id="cat-select" aria-label="Category"></select>
+          <label class="toggle-label">
+            <input type="checkbox" id="num-toggle" />
+            <span data-t="numbersToggle">Numbers &amp; Symbols</span>
+          </label>
+        </div>
+
+        <div class="seg hidden" id="bot-seg">
+          <button data-wpm="35" data-t="ai35">AI 35 WPM</button>
+          <button class="active" data-wpm="55" data-t="ai55">AI 55 WPM</button>
+          <button data-wpm="80" data-t="ai80">AI 80 WPM</button>
+        </div>
+
+        <div class="seg hidden" id="learn-seg">
+          <button class="active" data-drill="home" data-t="drillHome">Home Row</button>
+          <button data-drill="top" data-t="drillTop">Top Row</button>
+          <button data-drill="bottom" data-t="drillBottom">Bottom Row</button>
+          <button data-drill="uz" data-t="drillUz">Uzbek o'/g'</button>
+          <button data-drill="weak" data-t="drillWeak">Weak Keys</button>
+        </div>
+      </div>
+
+      <!-- LIVE RACE MULTIPLAYER PANEL -->
+      <div id="live-panel" class="panel hidden">
+        <div id="live-config-warn" class="banner hidden" data-t="liveConfigWarn"></div>
+        <div class="toolbar" style="margin-bottom:0;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="create-room-btn" class="btn-primary" data-t="createRoom">Create Room</button>
+            <input type="text" id="join-code-input" maxlength="6" style="width:150px;text-transform:uppercase;" data-t-ph="roomCodePh" placeholder="ROOM CODE" />
+            <button id="join-room-btn" data-t="joinRoom">Join Room</button>
+            <button id="copy-invite-btn" class="hidden" data-t="copyInvite">Copy Invite Link</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="ready-btn" class="hidden" data-t="readyBtn">Ready</button>
+            <button id="start-live-btn" class="btn-primary hidden" data-t="startLive">Start Race</button>
+            <button id="leave-room-btn" class="hidden" data-t="leaveRoom">Leave</button>
+          </div>
+        </div>
+        <div id="live-status" class="banner hidden" style="margin-top:12px;margin-bottom:0;"></div>
+        <div id="live-roster" class="roster hidden"></div>
+      </div>
+
+      <!-- STATS HUD -->
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label" data-t="netWpm">Net WPM</div>
+          <div class="stat-val" id="s-net">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" data-t="rawWpm">Raw WPM</div>
+          <div class="stat-val" id="s-raw">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" data-t="accuracy">Accuracy</div>
+          <div class="stat-val" id="s-acc">100%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" data-t="errors">Errors</div>
+          <div class="stat-val" id="s-err">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" data-t="progress">Progress</div>
+          <div class="stat-val" id="s-prog">0%</div>
+        </div>
+      </div>
+
+      <div id="countdown-bar" class="countdown-bar hidden">3</div>
+
+      <!-- RACE TRACKS -->
+      <div class="tracks" id="tracks"></div>
+
+      <!-- TYPING ARENA -->
+      <div class="panel">
+        <div class="words" id="words"></div>
+        <input
+          type="text"
+          id="inp"
+          class="type-input"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <div class="foot">
+          <span id="msg"></span>
+          <button id="restart" class="btn-primary" data-t="restart">Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="view">
+      <div class="panel">
+        <div class="toolbar">
+          <input type="text" id="pname" style="max-width:260px;" maxlength="18" />
+          <button id="save-name" class="btn-primary" data-t="save">Save</button>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label" data-t="races">Races</div>
+            <div class="stat-val" id="p-races">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label" data-t="bestWpm">Best WPM</div>
+            <div class="stat-val" id="p-best">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label" data-t="avgWpm">Avg WPM</div>
+            <div class="stat-val" id="p-avg">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label" data-t="wins">Wins</div>
+            <div class="stat-val" id="p-wins">0</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-t="colMode">Mode</th>
+                <th data-t="colCat">Category</th>
+                <th data-t="netWpm">Net WPM</th>
+                <th data-t="accuracy">Accuracy</th>
+                <th data-t="colResult">Result</th>
+              </tr>
+            </thead>
+            <tbody id="hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="view">
+      <div class="panel">
+        <h2 style="font-size:1.05rem;margin-bottom:14px;" data-t="settingsSupabase">Supabase Realtime Configuration</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;" data-t="settingsSupabaseDesc">
+          Paste your public Supabase Project URL and anon key to enable real cross-device Live Race rooms. Never paste a secret service_role key.
+        </p>
+        <div class="field">
+          <label data-t="sbUrlLabel">Supabase Project URL</label>
+          <input type="text" id="sb-url-input" placeholder="https://your-project.supabase.co" />
+        </div>
+        <div class="field">
+          <label data-t="sbKeyLabel">Supabase Anon Public Key</label>
+          <input type="password" id="sb-key-input" placeholder="eyJhbGciOi..." />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button id="save-sb-btn" class="btn-primary" data-t="saveConfig">Save Configuration</button>
+          <button id="clear-sb-btn" data-t="clearConfig">Clear Keys</button>
+          <span id="sb-status" style="font-size:0.82rem;color:var(--muted);"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:1.05rem;margin-bottom:12px;" data-t="settingsData">Data &amp; Tutorial</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="replay-tut-btn" class="btn-primary" data-t="replayTutorial">Replay Multiplayer Tutorial</button>
+          <button id="clear-hist-btn" data-t="clearHistory">Clear Race History</button>
+          <button id="reset-all-btn" style="border-color:var(--wrong);color:var(--wrong);" data-t="resetAll">Reset All Data</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 9-STEP INTERACTIVE MULTIPLAYER TUTORIAL MODAL -->
+  <div id="tut-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="tut-step-label" style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">STEP 1 / 9</span>
+        <button id="tut-skip-btn" data-t="skip">Skip</button>
+      </div>
+      <div class="tut-progress-track">
+        <div id="tut-progress-fill" class="tut-progress-fill"></div>
+      </div>
+      <h3 id="tut-title" style="font-size:1.15rem;margin-bottom:8px;"></h3>
+      <div id="tut-diagram" class="tut-diagram"></div>
+      <p id="tut-body" style="font-size:0.9rem;color:var(--muted);"></p>
+      <div class="tut-actions">
+        <button id="tut-back-btn" data-t="back">Back</button>
+        <button id="tut-next-btn" class="btn-primary" data-t="next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------
+         1. COMPLETE EN / UZ / RU TRANSLATIONS
+      --------------------------------------------------------- */
+      const I18N = {
+        en: {
+          slogan: "PLAY TO WIN. TYPE TO IMPROVE.",
+          navOriginal: "Original",
+          navBot: "Bot Battle",
+          navLive: "Live Race",
+          navLearn: "Learn Keys",
+          navProfile: "Profile",
+          navSettings: "Settings",
+          tutorialBtn: "Tutorial",
+          numbersToggle: "Numbers & Symbols",
+          ai35: "AI 35 WPM",
+          ai55: "AI 55 WPM",
+          ai80: "AI 80 WPM",
+          drillHome: "Home Row",
+          drillTop: "Top Row",
+          drillBottom: "Bottom Row",
+          drillUz: "Uzbek o'/g'",
+          drillWeak: "Weak Keys",
+          createRoom: "Create Room",
+          joinRoom: "Join Room",
+          roomCodePh: "ROOM CODE",
+          copyInvite: "Copy Invite Link",
+          copiedInvite: "Invite link copied",
+          readyBtn: "Ready",
+          readyActive: "Ready (On)",
+          startLive: "Start Race",
+          leaveRoom: "Leave",
+          liveConfigWarn: "Cross-device multiplayer is not connected yet. Open Settings and paste your Supabase Project URL and anon public key.",
+          liveWaitingHost: "Room created. Share code or invite link:",
+          liveJoined: "Connected to room:",
+          liveReconnecting: "Reconnecting to room...",
+          liveLeft: "Left room.",
+          netWpm: "Net WPM",
+          rawWpm: "Raw WPM",
+          accuracy: "Accuracy",
+          errors: "Errors",
+          progress: "Progress",
+          restart: "Restart",
+          save: "Save",
+          saved: "Saved",
+          races: "Races",
+          bestWpm: "Best WPM",
+          avgWpm: "Avg WPM",
+          wins: "Wins",
+          colMode: "Mode",
+          colCat: "Category",
+          colResult: "Result",
+          noHist: "No races completed yet.",
+          typePh: "Start typing here...",
+          namePh: "Player name",
+          aiLabel: "AI Opponent",
+          won: "1st Place",
+          done: "Finished",
+          weakKeys: "Weak keys",
+          none: "none",
+          settingsSupabase: "Supabase Realtime Configuration",
+          settingsSupabaseDesc: "Paste your public Supabase Project URL and anon key to enable real cross-device Live Race rooms. Never paste a secret service_role key.",
+          sbUrlLabel: "Supabase Project URL",
+          sbKeyLabel: "Supabase Anon Public Key",
+          saveConfig: "Save Configuration",
+          clearConfig: "Clear Keys",
+          sbSaved: "Configuration saved.",
+          sbCleared: "Configuration cleared.",
+          settingsData: "Data & Tutorial",
+          replayTutorial: "Replay Multiplayer Tutorial",
+          clearHistory: "Clear Race History",
+          resetAll: "Reset All Data",
+          skip: "Skip",
+          back: "Back",
+          next: "Next",
+          finishTut: "Finish",
+          cats: {
+            everyday: "Everyday",
+            technology: "Technology",
+            programming: "Programming",
+            education: "Education",
+            science: "Science",
+            gaming: "Gaming",
+            business: "Business",
+            literature: "Literature / Hard"
+          },
+          tutSteps: [
+            { t: "What is Multiplayer?", b: "Live Race connects real students from different computers, classrooms, and homes over the internet using Supabase Realtime." },
+            { t: "Set Your Profile", b: "Open the Profile tab to choose your display username. This name appears on every race track and waiting room roster." },
+            { t: "Connect Supabase", b: "In Settings, paste your school's public Supabase URL and anon key. Without these keys, Live Race honestly stays in setup mode." },
+            { t: "Create a Private Room", b: "In Live Race, click Create Room to generate a unique 6-character code and automatically become the room host." },
+            { t: "Invite Friends", b: "Click Copy Invite Link or read the 6-character code aloud so classmates can open the exact same race from their own devices." },
+            { t: "Join a Race", b: "Other students paste the 6-character code into the input box and press Join Room to enter the shared lobby." },
+            { t: "Waiting Room & Ready", b: "Every player can toggle Ready in the live roster. When everyone is set, the host clicks Start Race to trigger the 3-2-1-GO countdown." },
+            { t: "The Actual Race", b: "Every track moves strictly according to real typed characters. Net WPM, Raw WPM, accuracy, and positions update live." },
+            { t: "Results & Troubleshooting", b: "Finish accurately to record your win and weak keys. If someone disconnects, they can rejoin the same room code immediately." }
+          ]
+        },
+        uz: {
+          slogan: "G'ALABA UCHUN O'YNA. TEZROQ YOZ.",
+          navOriginal: "Asl rejim",
+          navBot: "Bot jangi",
+          navLive: "Jonli poyga",
+          navLearn: "Tugmalar",
+          navProfile: "Profil",
+          navSettings: "Sozlamalar",
+          tutorialBtn: "Qo'llanma",
+          numbersToggle: "Raqam va belgilar",
+          ai35: "AI 35 WPM",
+          ai55: "AI 55 WPM",
+          ai80: "AI 80 WPM",
+          drillHome: "Asosiy qator",
+          drillTop: "Yuqori qator",
+          drillBottom: "Pastki qator",
+          drillUz: "O'zbek o'/g'",
+          drillWeak: "Xato tugmalar",
+          createRoom: "Xona ochish",
+          joinRoom: "Xonaga kirish",
+          roomCodePh: "XONA KODI",
+          copyInvite: "Havolani nusxalash",
+          copiedInvite: "Taklif havolasi nusxalandi",
+          readyBtn: "Tayyor",
+          readyActive: "Tayyor (Ha)",
+          startLive: "Poygani boshlash",
+          leaveRoom: "Chiqish",
+          liveConfigWarn: "Qurilmalararo multiplayer hali ulanmagan. Sozlamalarga kirib Supabase URL va anon kalitingizni kiriting.",
+          liveWaitingHost: "Xona yaratildi. Kod yoki havolani ulashing:",
+          liveJoined: "Xonaga ulandi:",
+          liveReconnecting: "Qayta ulanilmoqda...",
+          liveLeft: "Xonadan chiqildi.",
+          netWpm: "Sof WPM",
+          rawWpm: "Xom WPM",
+          accuracy: "Aniqlik",
+          errors: "Xatolar",
+          progress: "Jarayon",
+          restart: "Qayta",
+          save: "Saqlash",
+          saved: "Saqlandi",
+          races: "Poygalar",
+          bestWpm: "Eng tez",
+          avgWpm: "O'rtacha",
+          wins: "G'alaba",
+          colMode: "Rejim",
+          colCat: "Kategoriya",
+          colResult: "Natija",
+          noHist: "Hozircha poygalar yo'q.",
+          typePh: "Shu yerga yozing...",
+          namePh: "O'yinchi nomi",
+          aiLabel: "AI raqib",
+          won: "1-o'rin",
+          done: "Tugadi",
+          weakKeys: "Xato tugmalar",
+          none: "yo'q",
+          settingsSupabase: "Supabase Realtime sozlamalari",
+          settingsSupabaseDesc: "Turli kompyuterlardan Jonli poyga o'ynash uchun Supabase URL va anon kalitini kiriting. Maxfiy service_role kalitini hech qachon kiritmang.",
+          sbUrlLabel: "Supabase loyiha URL",
+          sbKeyLabel: "Supabase Anon kaliti",
+          saveConfig: "Sozlamalarni saqlash",
+          clearConfig: "Kalitlarni tozalash",
+          sbSaved: "Sozlamalar saqlandi.",
+          sbCleared: "Kalitlar tozalandi.",
+          settingsData: "Ma'lumot va qo'llanma",
+          replayTutorial: "Multiplayer qo'llanmasini ochish",
+          clearHistory: "Tarixni tozalash",
+          resetAll: "Barchasini tiklash",
+          skip: "O'tkazib yuborish",
+          back: "Orqaga",
+          next: "Keyingi",
+          finishTut: "Tugatish",
+          cats: {
+            everyday: "Kundalik hayot",
+            technology: "Texnologiya",
+            programming: "Dasturlash",
+            education: "Ta'lim",
+            science: "Fan",
+            gaming: "O'yinlar",
+            business: "Biznes",
+            literature: "Adabiyot / Qiyin"
+          },
+          tutSteps: [
+            { t: "Multiplayer nima?", b: "Jonli poyga turli sinflar va uydagi kompyuterlardan haqiqiy o'quvchilarni internet orqali Supabase Realtime yordamida bog'laydi." },
+            { t: "Profil nomini kiriting", b: "Profil bo'limida ismingizni yozing. Bu ism poyga yo'lagida va kutish xonasida ko'rinadi." },
+            { t: "Supabase ulash", b: "Sozlamalar bo'limida Supabase URL va anon kalitingizni kiriting. Kalitlarsiz Jonli poyga ulanish rejimida turadi." },
+            { t: "Yopiq xona yaratish", b: "Jonli poygada Xona ochish tugmasini bosing. 6 belgili kod yaratiladi va siz mezbon bo'lasiz." },
+            { t: "Do'stlarni taklif qilish", b: "Havolani nusxalash tugmasini bosing yoki 6 belgili kodni sinfdoshlaringizga yuboring." },
+            { t: "Poygaga qo'shilish", b: "Boshqa o'quvchilar kodni kiritib Xonaga kirish tugmasini bosishadi va umumiy kutish xonasiga kirishadi." },
+            { t: "Kutish xonasi", b: "Har bir o'yinchi Tayyor holatini belgilaydi. Mezbon Poygani boshlash tugmasini bosganda 3-2-1-START boshlanadi." },
+            { t: "Haqiqiy poyga", b: "Har bir chiziq faqat haqiqiy yozilgan harflarga qarab yuradi. Sof WPM, Xom WPM va aniqlik jonli yangilanadi." },
+            { t: "Natijalar va yordam", b: "Xatosiz tugatib g'alaba qozoning. Agar aloqa uzilsa, o'sha kod bilan xonaga qayta ulanishingiz mumkin." }
+          ]
+        },
+        ru: {
+          slogan: "ИГРАЙ НА ПОБЕДУ. ПЕЧАТАЙ БЫСТРЕЕ.",
+          navOriginal: "Обычный",
+          navBot: "Бой с ботом",
+          navLive: "Онлайн",
+          navLearn: "Клавиши",
+          navProfile: "Профиль",
+          navSettings: "Настройки",
+          tutorialBtn: "Обучение",
+          numbersToggle: "Цифры и символы",
+          ai35: "AI 35 WPM",
+          ai55: "AI 55 WPM",
+          ai80: "AI 80 WPM",
+          drillHome: "Основной ряд",
+          drillTop: "Верхний ряд",
+          drillBottom: "Нижний ряд",
+          drillUz: "Узбекский o'/g'",
+          drillWeak: "Слабые клавиши",
+          createRoom: "Создать комнату",
+          joinRoom: "Войти",
+          roomCodePh: "КОД КОМНАТЫ",
+          copyInvite: "Копировать ссылку",
+          copiedInvite: "Ссылка скопирована",
+          readyBtn: "Готов",
+          readyActive: "Готов (Да)",
+          startLive: "Начать гонку",
+          leaveRoom: "Выйти",
+          liveConfigWarn: "Онлайн-режим ещё не подключён. Откройте Настройки и вставьте Supabase Project URL и anon public key.",
+          liveWaitingHost: "Комната создана. Передайте код или ссылку:",
+          liveJoined: "Подключено к комнате:",
+          liveReconnecting: "Переподключение...",
+          liveLeft: "Вы покинули комнату.",
+          netWpm: "Чистый WPM",
+          rawWpm: "Сырой WPM",
+          accuracy: "Точность",
+          errors: "Ошибки",
+          progress: "Прогресс",
+          restart: "Заново",
+          save: "Сохранить",
+          saved: "Сохранено",
+          races: "Гонки",
+          bestWpm: "Лучший WPM",
+          avgWpm: "Средний WPM",
+          wins: "Победы",
+          colMode: "Режим",
+          colCat: "Категория",
+          colResult: "Итог",
+          noHist: "Гонки ещё не завершены.",
+          typePh: "Начинайте печатать здесь...",
+          namePh: "Имя игрока",
+          aiLabel: "AI соперник",
+          won: "1 место",
+          done: "Финиш",
+          weakKeys: "Слабые клавиши",
+          none: "нет",
+          settingsSupabase: "Настройки Supabase Realtime",
+          settingsSupabaseDesc: "Вставьте публичный Supabase Project URL и anon key для онлайн-гонок с разных компьютеров. Не вставляйте секретный service_role ключ.",
+          sbUrlLabel: "Supabase Project URL",
+          sbKeyLabel: "Supabase Anon Public Key",
+          saveConfig: "Сохранить ключи",
+          clearConfig: "Очистить ключи",
+          sbSaved: "Настройки сохранены.",
+          sbCleared: "Ключи удалены.",
+          settingsData: "Данные и обучение",
+          replayTutorial: "Повторить обучение",
+          clearHistory: "Очистить историю",
+          resetAll: "Сбросить всё",
+          skip: "Пропустить",
+          back: "Назад",
+          next: "Далее",
+          finishTut: "Готово",
+          cats: {
+            everyday: "Повседневная жизнь",
+            technology: "Технологии",
+            programming: "Программирование",
+            education: "Образование",
+            science: "Наука",
+            gaming: "Игры",
+            business: "Бизнес",
+            literature: "Литература / Сложные"
+          },
+          tutSteps: [
+            { t: "Что такое мультиплеер?", b: "Онлайн-режим соединяет реальных учеников с разных компьютеров через интернет с помощью Supabase Realtime." },
+            { t: "Настройте профиль", b: "Во вкладке Профиль выберите имя игрока. Оно отображается на дорожке гонки и в списке участников." },
+            { t: "Подключите Supabase", b: "В Настройках вставьте публичные URL и anon key вашего проекта Supabase." },
+            { t: "Создайте комнату", b: "Нажмите Создать комнату, чтобы получить уникальный 6-символьный код и стать хостом." },
+            { t: "Пригласите друзей", b: "Скопируйте ссылку-приглашение или отправьте код одноклассникам." },
+            { t: "Вход в гонку", b: "Другие игроки вводят код и нажимают Войти, чтобы попасть в общее лобби." },
+            { t: "Лобби и готовность", b: "Игроки нажимают Готов. Хост запускает обратный отсчёт 3-2-1-GO." },
+            { t: "Реальная гонка", b: "Полосы прогресса двигаются только от реального ввода символов. WPM и точность обновляются в реальном времени." },
+            { t: "Итоги и помощь", b: "При обрыве связи игрок может снова ввести тот же код комнаты и вернуться." }
+          ]
+        }
+      };
+
+      /* ---------------------------------------------------------
+         2. CATEGORIZED NATURAL SENTENCE BANKS (EN / UZ / RU)
+      --------------------------------------------------------- */
+      const CONTENT = {
+        en: {
+          everyday: [
+            "Every morning begins with a quiet walk before the busy school day starts.",
+            "Friends who communicate clearly tend to solve small problems much faster.",
+            "She packed her notebook, water bottle, and keys before leaving the apartment.",
+            "A balanced lunch helps students stay alert during afternoon classes.",
+            "They decided to meet near the library entrance right after the final bell.",
+            "Good habits grow slowly when you repeat one useful action every day."
+          ],
+          technology: [
+            "Modern fiber networks carry millions of messages across continents in seconds.",
+            "Regular software updates close security gaps and improve battery efficiency.",
+            "Engineers test new hardware under heavy workloads before launching it publicly.",
+            "Cloud backups protect important documents when a laptop drive suddenly fails.",
+            "Responsive layouts adapt smoothly to desktops, tablets, and mobile screens."
+          ],
+          programming: [
+            "Clean code is easier for teammates to read, debug, and maintain over time.",
+            "Functions should perform one clear task and return a predictable result.",
+            "Always validate user input on the server before writing records to a database.",
+            "Version control lets developers compare changes and revert mistakes safely.",
+            "Small automated tests catch subtle logic errors long before deployment."
+          ],
+          education: [
+            "Consistent daily practice beats cramming the night before an important exam.",
+            "Students learn faster when they explain new concepts in their own words.",
+            "Asking honest questions turns confusion into lasting understanding.",
+            "Teachers use short quizzes to spot topics that need extra review in class.",
+            "Reading diverse books expands both vocabulary and critical thinking skills."
+          ],
+          science: [
+            "Earth completes one full orbit around the Sun in roughly three hundred sixty-five days.",
+            "Water expands slightly when it freezes into solid crystalline ice.",
+            "Plants convert sunlight, water, and carbon dioxide into glucose and oxygen.",
+            "Sound waves travel significantly faster through steel than through open air.",
+            "Careful observation and repeatable experiments form the core of scientific method."
+          ],
+          gaming: [
+            "Fast reactions matter in competitive matches, yet calm focus wins long rounds.",
+            "Players who track their accuracy improve speed far more steadily than rushers.",
+            "Fair matchmaking pairs competitors of similar skill so every race stays tense.",
+            "Team communication turns five individual players into a coordinated squad."
+          ],
+          business: [
+            "Strong startups listen closely to early users and fix real daily frustrations.",
+            "Clear goals help small teams prioritize what actually moves the product forward.",
+            "Honest pricing and reliable support build lasting trust with every customer.",
+            "Launching a simple working version teaches more than months of silent planning."
+          ],
+          literature: [
+            "The quiet lantern flickered beside the window while rain tapped steadily on the glass.",
+            "Discipline shapes talent into craftsmanship through patience and deliberate repetition.",
+            "Across distant valleys, morning mist drifted gently over the stone bridge."
+          ]
+        },
+        uz: {
+          everyday: [
+            "Har kuni ertalab toza havoda yurish insonning kayfiyatini va diqqatini yaxshilaydi.",
+            "Do'stlar o'zaro hurmat bilan gaplashsa, har qanday qiyin masala tez yechiladi.",
+            "U darsga ketishdan oldin daftar, kitob va qalamlarini sumkasiga tartib bilan joyladi.",
+            "Maktab kutubxonasida tinch o'qish uchun barcha qulay sharoitlar yaratilgan.",
+            "Kundalik foydali odatlar vaqt o'tishi bilan katta natijalarga olib keladi."
+          ],
+          technology: [
+            "Zamonaviy internet tarmoqlari katta hajmdagi ma'lumotlarni soniyalar ichida uzatadi.",
+            "Dasturlarni muntazam yangilab turish xavfsizlikni va tezlikni oshiradi.",
+            "Bulutli xotira muhim hujjatlarni qurilma buzilganda ham xavfsiz saqlaydi.",
+            "Yaxshi loyihalashtirilgan sayt telefon, planshet va kompyuterda birdek qulay ishlaydi."
+          ],
+          programming: [
+            "Toza va tushunarli kodni boshqa dasturchilar ham tez o'qib, oson tuzata oladi.",
+            "Har bir funksiya bitta aniq vazifani bajarishi va kutilgan natijani qaytarishi kerak.",
+            "Foydalanuvchi kiritgan ma'lumotni serverda tekshirish tizim xavfsizligini ta'minlaydi.",
+            "Versiya nazorati jamoaga o'zgarishlarni kuzatish va xatolarni ortga qaytarish imkonini beradi."
+          ],
+          education: [
+            "Har kuni oz-ozdan mashq qilish imtihondan bir kecha oldin yodlashdan ancha samarali.",
+            "O'quvchi yangi mavzuni o'z so'zlari bilan tushuntirib bersa, bilim mustahkamlanadi.",
+            "Muntazam kitob o'qish so'z boyligini va erkin fikrlash qobiliyatini kengaytiradi.",
+            "Savol berishdan tortinmaslik tushunmovchilikni aniq bilimga aylantiradi."
+          ],
+          science: [
+            "Yer Quyosh atrofida taxminan uch yuz oltmish besh kunda bir marta to'liq aylanadi.",
+            "Suv muzlaganda hajmi biroz kengayadi va qattiq kristall holatiga o'tadi.",
+            "O'simliklar quyosh nuri va suv yordamida kislorod hamda ozuqa moddalarini hosil qiladi.",
+            "Tovush to'lqinlari havoga qaraganda metall ichida ancha tezroq tarqaladi."
+          ],
+          gaming: [
+            "Tezkor o'yinlarda nafaqat tezlik, balki xotirjamlik va aniqlik ham g'alabani belgilaydi.",
+            "Xatosiz yozishga odatlangan o'quvchi vaqt o'tishi bilan tabiiy ravishda tezlashadi.",
+            "Adolatli raqobat har bir o'yinchini o'z natijasini yaxshilashga undaydi."
+          ],
+          business: [
+            "Yaxshi loyiha foydalanuvchilarning haqiqiy muammosini tinglash va hal qilishdan boshlanadi.",
+            "Aniq maqsad kichik jamoaga eng muhim vazifalarni birinchi o'ringa qo'yishga yordam beradi.",
+            "Ishonchli xizmat va halollik mijozlar bilan uzoq muddatli hamkorlikni mustahkamlaydi."
+          ],
+          literature: [
+            "Tonggi shabada bog'dagi daraxt barglarini asta tebratib, salqin hid taratardi.",
+            "Sabr-toqat va tinimsiz mehnat iste'dodni haqiqiy mahorat darajasiga olib chiqadi.",
+            "Uzoq tog'lar ortidan ko'tarilgan quyosh qishloq yo'llarini iliq nurga to'ldirdi."
+          ]
+        },
+        ru: {
+          everyday: [
+            "Каждое утро полезно начинать с короткой прогулки перед насыщенным учебным днём.",
+            "Друзья, которые умеют слушать друг друга, гораздо быстрее находят решение споров.",
+            "Перед выходом из дома она аккуратно проверила тетради, ключи и бутылку воды.",
+            "Небольшие полезные привычки приносят заметный результат при ежедневном повторении."
+          ],
+          technology: [
+            "Современные оптоволоконные линии передают огромные объёмы данных за доли секунды.",
+            "Регулярные обновления программного обеспечения устраняют уязвимости и ускоряют работу.",
+            "Облачное хранилище защищает важные файлы при внезапной поломке жёсткого диска.",
+            "Адаптивный интерфейс одинаково удобно работает на компьютерах, планшетах и смартфонах."
+          ],
+          programming: [
+            "Чистый и понятный код гораздо проще читать, проверять и развивать всей команде.",
+            "Функция должна решать одну ясную задачу и возвращать предсказуемый результат.",
+            "Любой пользовательский ввод необходимо проверять на стороне сервера перед сохранением.",
+            "Система контроля версий позволяет безопасно отслеживать правки и отменять ошибки."
+          ],
+          education: [
+            "Ежедневная короткая практика эффективнее попытки выучить всё за одну ночь.",
+            "Когда ученик объясняет тему своими словами, материал запоминается намного прочнее.",
+            "Чтение разнообразной литературы расширяет словарный запас и развивает мышление."
+          ],
+          science: [
+            "Земля совершает полный оборот вокруг Солнца примерно за триста шестьдесят пять дней.",
+            "Вода слегка расширяется при замерзании и превращается в твёрдый кристаллический лёд.",
+            "Звуковые волны распространяются в металле значительно быстрее, чем в обычном воздухе."
+          ],
+          gaming: [
+            "В соревновательных матчах важны не только реакция, но и спокойная концентрация.",
+            "Высокая точность ввода позволяет стабильно увеличивать скорость печати без стресса.",
+            "Честный подбор соперников делает каждую гонку напряжённой и интересной."
+          ],
+          business: [
+            "Сильные проекты начинаются с внимательного изучения реальных потребностей людей.",
+            "Чёткие приоритеты помогают небольшой команде сосредоточиться на главном результате.",
+            "Открытость и надёжный сервис формируют долгосрочное доверие пользователей."
+          ],
+          literature: [
+            "Утренний туман медленно поднимался над рекой, скрывая очертания старого моста.",
+            "Терпение и постоянная тренировка превращают способности в уверенное мастерство."
+          ]
+        }
+      };
+
+      const NUM_SNIPPETS = ["2026", "100%", "v5.0", "#42", "30s", "98.5%", "10:30", "No.7"];
+
+      const DRILLS = {
+        home: ["asdf", "jkl;", "fads", "lask", "fall", "glad", "half", "dash", "flag", "ask", "sad", "lad"],
+        top: ["qwer", "tyui", "opwe", "quit", "type", "port", "true", "wire", "pure", "top", "rope", "trip"],
+        bottom: ["zxcv", "bnm,", "calm", "exam", "zoom", "move", "back", "next", "name", "box", "cave", "menu"],
+        uz: ["o'yin", "g'alaba", "yo'l", "qo'l", "ko'z", "do'st", "o'quvchi", "o'zbek", "yo'q", "g'oya", "o'qish", "g'urur"]
+      };
+
+      /* ---------------------------------------------------------
+         3. UTILITIES, STORAGE & STATE
+      --------------------------------------------------------- */
+      const $ = (id) => document.getElementById(id);
+      const normUz = (s) => String(s || "").replace(/[’‘`ʼʻ]/g, "'");
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      const DEFAULT_STATE = {
+        lang: "en",
+        name: "Player",
+        races: 0,
+        bestWpm: 0,
+        sumWpm: 0,
+        wins: 0,
+        hist: [],
+        weakKeys: {},
+        recentSentences: [],
+        sbUrl: "https://fznvypchwzpybclsrrqe.supabase.co",
+        sbKey: "sb_publishable_aOmMFJ_qpx_DhgDpB_E8pg_oFXqhhFB"
+      };
+
+      const KC_USER = sessionStorage.getItem("kc_user") || "";
+      const KEY = KC_USER ? "kc_v5_u_" + KC_USER : "kc_v5";
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      let state = loadState();
+      state.sbUrl = state.sbUrl || "https://fznvypchwzpybclsrrqe.supabase.co"; state.sbKey = state.sbKey || "sb_publishable_aOmMFJ_qpx_DhgDpB_E8pg_oFXqhhFB";
+      function saveState() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      let lang = I18N[state.lang] ? state.lang : "en";
+      let mode = "race"; // race | bot | live | learn
+      let category = "everyday";
+      let useNumbers = false;
+      let botWpm = 55;
+      let drillKey = "home";
+
+      let targetText = "";
+      let startAt = 0;
+      let finished = false;
+      let botTimer = null;
+      let countdownTimer = null;
+      let botProg = 0;
+      let sessionWeak = {};
+      let keys = 0, misses = 0, lastLen = 0, rage = 1;
+      const hasBot = () => mode === "bot" || mode === "race" || mode === "words";
+
+      // Supabase Realtime state
+      let sbClient = null;
+      let roomChannel = null;
+      let roomCode = "";
+      let isHost = false;
+      let isReady = false;
+      let peers = {}; // { clientId: { name, ready, prog, netWpm, finishedAt } }
+      const myClientId = "p_" + Math.random().toString(36).slice(2, 9);
+
+      function t(k) {
+        return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+      }
+
+      /* ---------------------------------------------------------
+         4. ANTI-REPETITION CONTENT ENGINE
+      --------------------------------------------------------- */
+      function pickSentence() {
+        if (mode === "learn") {
+          let pool = DRILLS[drillKey] || DRILLS.home;
+          if (drillKey === "weak") {
+            const topWeak = Object.entries(state.weakKeys || {})
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 6)
+              .map((x) => x[0].toLowerCase());
+            if (topWeak.length) {
+              pool = topWeak.map((c) => c + c + c + " " + c + "a" + c);
+            }
+          }
+          return shuffle(Array.from({ length: 14 }, (_, i) => pool[i % pool.length])).join(" ");
+        }
+
+        const catBank = (CONTENT[lang] && CONTENT[lang][category]) || CONTENT.en.everyday;
+        let candidates = catBank.filter((s) => !(state.recentSentences || []).includes(s));
+        if (candidates.length === 0) {
+          state.recentSentences = [];
+          candidates = catBank;
+        }
+        const chosen = shuffle(candidates)[0];
+        state.recentSentences = [chosen].concat(state.recentSentences || []).slice(0, 12);
+        saveState();
+
+        if (!useNumbers) return chosen;
+        const words = chosen.split(" ");
+        const insertAt = Math.max(1, Math.floor(words.length / 2));
+        const num = NUM_SNIPPETS[Math.floor(Math.random() * NUM_SNIPPETS.length)];
+        words.splice(insertAt, 0, num);
+        return words.join(" ");
+      }
+
+      /* ---------------------------------------------------------
+         5. UI RENDERING & i18n
+      --------------------------------------------------------- */
+      function populateCategories() {
+        const sel = $("cat-select");
+        const keys = Object.keys(I18N[lang].cats);
+        sel.innerHTML = keys.map((k) => `<option value="${k}">${I18N[lang].cats[k]}</option>`).join("");
+        sel.value = category;
+      }
+
+      function applyI18n() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-t]").forEach((el) => {
+          el.textContent = t(el.dataset.t);
+        });
+        document.querySelectorAll("[data-t-ph]").forEach((el) => {
+          el.placeholder = t(el.dataset.tPh);
+        });
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lang === lang);
+        });
+        $("inp").placeholder = t("typePh");
+        $("pname").placeholder = t("namePh");
+        $("pname").value = state.name;
+        $("sb-url-input").value = state.sbUrl || "";
+        $("sb-key-input").value = state.sbKey || "";
+        $("ready-btn").textContent = isReady ? t("readyActive") : t("readyBtn");
+        populateCategories();
+        renderProfile();
+      }
+
+      function drawWords(typed) {
+        const nt = normUz(targetText);
+        const ni = normUz(typed);
+        let out = "";
+        for (let i = 0; i < targetText.length; i++) {
+          const ch = targetText[i];
+          if (i < ni.length) {
+            out += `<span class="${ni[i] === nt[i] ? "ch-ok" : "ch-err"}">${ch}</span>`;
+          } else if (i === ni.length) {
+            out += `<span class="ch-cur">${ch}</span>`;
+          } else {
+            out += ch;
+          }
+        }
+        $("words").innerHTML = out;
+      }
+
+      function drawTracks(myProg, myNetWpm) {
+        const racers = [{ id: myClientId, name: state.name, prog: myProg, wpm: myNetWpm, opp: false }];
+        if (hasBot()) {
+          racers.push({ id: "bot", name: `${t("aiLabel")} (${botWpm})`, prog: Math.round(botProg), wpm: botWpm, opp: true });
+        } else if (mode === "live") {
+          Object.keys(peers).forEach((pid) => {
+            if (pid === myClientId) return;
+            const p = peers[pid];
+            racers.push({ id: pid, name: p.name || "Player", prog: p.prog || 0, wpm: p.netWpm || 0, opp: true });
+          });
+        }
+        racers.sort((a, b) => b.prog - a.prog || b.wpm - a.wpm);
+
+        $("tracks").innerHTML = racers.map((r, idx) => `
+          <div class="track">
+            <div class="track-head">
+              <strong>#${idx + 1} ${r.name}</strong>
+              <span class="track-meta">${r.wpm} WPM &middot; ${r.prog}%</span>
+            </div>
+            <div class="track-lane">
+              <div class="track-fill ${r.opp ? "opp" : ""}" style="width:${r.prog}%"></div>
+              <span class="car" style="left:${Number(r.prog) || 0}%">${r.id === "bot" ? "🤖" : "🏎️"}</span><div class="finish-line"></div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderProfile() {
+        $("p-races").textContent = String(state.races);
+        $("p-best").textContent = String(state.bestWpm);
+        $("p-avg").textContent = String(state.races ? Math.round(state.sumWpm / state.races) : 0);
+        $("p-wins").textContent = String(state.wins);
+        if (!state.hist || !state.hist.length) {
+          $("hist-body").innerHTML = `<tr><td colspan="5" class="empty-row">${t("noHist")}</td></tr>`;
+          return;
+        }
+        $("hist-body").innerHTML = state.hist.slice(0, 15).map((r) => `
+          <tr>
+            <td>${r.mode}</td>
+            <td>${r.cat}</td>
+            <td>${r.wpm}</td>
+            <td>${r.acc}%</td>
+            <td>${r.won ? t("won") : t("done")}</td>
+          </tr>
+        `).join("");
+      }
+
+      function resetRace(customText, lockInput) {
+        clearInterval(botTimer); botTimer = null;
+        clearInterval(countdownTimer); countdownTimer = null;
+        $("countdown-bar").classList.add("hidden");
+
+        targetText = customText || pickSentence();
+        startAt = 0;
+        finished = false;
+        botProg = 0;
+        sessionWeak = {};
+
+        $("inp").value = "";
+        $("inp").disabled = Boolean(lockInput);
+        $("msg").textContent = "";
+        $("s-net").textContent = "0";
+        $("s-raw").textContent = "0";
+        $("s-acc").textContent = "100%";
+        $("s-err").textContent = "0";
+        $("s-prog").textContent = "0%";
+        drawWords("");
+        drawTracks(0, 0);
+      }
+
+      function finishRace(netWpm, rawWpm, acc) {
+        if (finished) return;
+        finished = true;
+        clearInterval(botTimer); botTimer = null;
+        $("inp").disabled = true;
+
+        let won = true;
+        if (hasBot()) won = botProg < 100;
+        if (mode === "live") {
+          const anyOtherFinished = Object.keys(peers).some((pid) => pid !== myClientId && (peers[pid].prog || 0) >= 100);
+          won = !anyOtherFinished;
+        }
+
+        state.races += 1;
+        state.sumWpm += netWpm;
+        if (netWpm > state.bestWpm) state.bestWpm = netWpm;
+        if (won) state.wins += 1;
+        Object.keys(sessionWeak).forEach((k) => {
+          state.weakKeys[k] = (state.weakKeys[k] || 0) + sessionWeak[k];
+        });
+        state.hist.unshift({
+          mode: mode,
+          cat: (I18N[lang].cats && I18N[lang].cats[category]) || category,
+          wpm: netWpm,
+          acc: acc,
+          won: won
+        });
+        state.hist = state.hist.slice(0, 30);
+        saveState();
+
+        const topWeak = Object.entries(sessionWeak)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 4)
+          .map((x) => x[0])
+          .join(", ");
+        $("msg").textContent = `${won ? t("won") : t("done")} | ${netWpm} WPM (${rawWpm} raw) | ${acc}% | ${t("weakKeys")}: ${topWeak || t("none")}`;
+
+        if (roomChannel && mode === "live") {
+          roomChannel.send({
+            type: "broadcast",
+            event: "progress",
+            payload: { id: myClientId, name: state.name, prog: 100, netWpm: netWpm }
+          });
+        }
+      }
+
+      /* ---------------------------------------------------------
+         6. FAIR CHARACTER-BY-CHARACTER TYPING ENGINE
+      --------------------------------------------------------- */
+      $("inp").addEventListener("input", (e) => {
+        if (finished) return;
+        let val = e.target.value;
+        const want = normUz(targetText), got = normUz(val);
+        let good = 0;
+        while (good < got.length && got[good] === want[good]) good++;
+        if (got.length - good > 5) val = e.target.value = val.slice(0, good + 5);
+        if (val.length > lastLen) { keys++; if (normUz(val)[val.length - 1] !== want[val.length - 1]) misses++; }
+        lastLen = val.length;
+
+        if (!startAt && val.length > 0) {
+          startAt = Date.now();
+          if (hasBot()) {
+            botTimer = setInterval(() => {
+              const step = (botWpm * 5 / 60) / Math.max(1, targetText.length) * 20 * rage;
+              botProg = Math.min(100, botProg + step);
+              drawTracks(
+                Number($("s-prog").textContent.replace("%", "")) || 0,
+                Number($("s-net").textContent) || 0
+              );
+              if (botProg >= 100) {
+                clearInterval(botTimer);
+                botTimer = null;
+                finishRace(Number($("s-net").textContent) || 0, Number($("s-raw").textContent) || 0, parseInt($("s-acc").textContent));
+              }
+            }, 200);
+          }
+        }
+
+        const nt = normUz(targetText);
+        const ni = normUz(val);
+        let correct = 0;
+        let errors = 0;
+        for (let i = 0; i < ni.length; i++) {
+          if (ni[i] === nt[i]) {
+            correct++;
+          } else {
+            errors++;
+            const exp = (nt[i] || "").toUpperCase();
+            if (exp.trim()) sessionWeak[exp] = (sessionWeak[exp] || 0) + 1;
+          }
+        }
+
+        const mins = Math.max((Date.now() - startAt) / 60000, 1 / 60);
+        const rawWpm = startAt ? Math.round((ni.length / 5) / mins) : 0;
+        const netWpm = startAt ? Math.max(0, Math.round((correct / 5) / mins)) : 0;
+        const acc = keys ? Math.round(((keys - misses) / keys) * 100) : 100;
+        rage = 1 + (100 - acc) / 40;
+        const prog = Math.min(100, Math.round((good / Math.max(1, nt.length)) * 100));
+
+        $("s-raw").textContent = String(rawWpm);
+        $("s-net").textContent = String(netWpm);
+        $("s-acc").textContent = acc + "%";
+        $("s-err").textContent = String(errors);
+        $("s-prog").textContent = prog + "%";
+
+        drawWords(val);
+        drawTracks(prog, netWpm);
+
+        if (roomChannel && mode === "live") {
+          roomChannel.send({
+            type: "broadcast",
+            event: "progress",
+            payload: { id: myClientId, name: state.name, prog: prog, netWpm: netWpm }
+          });
+        }
+
+        if (ni.length >= nt.length && errors === 0) {
+          finishRace(netWpm, rawWpm, acc);
+        }
+      });
+
+      /* ---------------------------------------------------------
+         7. SUPABASE REALTIME MULTIPLAYER (CROSS-DEVICE)
+      --------------------------------------------------------- */
+      function initSupabase() {
+        if (!state.sbUrl || !state.sbKey || !window.supabase) {
+          sbClient = null;
+          return false;
+        }
+        try {
+          sbClient = window.supabase.createClient(state.sbUrl, state.sbKey);
+          return true;
+        } catch (e) {
+          sbClient = null;
+          return false;
+        }
+      }
+
+      function renderRoster() {
+        const list = Object.keys(peers).map((pid) => {
+          const p = peers[pid];
+          return `<div class="roster-card"><strong>${p.name}</strong><span style="color:${p.ready ? "var(--text)" : "var(--muted)"};">${p.ready ? t("readyActive") : "..."}</span></div>`;
+        });
+        $("live-roster").innerHTML = list.join("");
+        $("live-roster").classList.toggle("hidden", list.length === 0);
+      }
+
+      function startCountdown(text) {
+        resetRace(text, true);
+        Object.values(peers).forEach((p) => { p.prog = 0; p.netWpm = 0; });
+        let left = 3;
+        $("countdown-bar").textContent = String(left);
+        $("countdown-bar").classList.remove("hidden");
+        countdownTimer = setInterval(() => {
+          left--;
+          if (left > 0) {
+            $("countdown-bar").textContent = String(left);
+          } else if (left === 0) {
+            $("countdown-bar").textContent = "GO";
+            $("inp").disabled = false;
+            $("inp").focus();
+          } else {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            $("countdown-bar").classList.add("hidden");
+          }
+        }, 1000);
+      }
+
+      function leaveRoom() {
+        if (roomChannel && sbClient) {
+          try { sbClient.removeChannel(roomChannel); } catch (e) {}
+        }
+        roomChannel = null;
+        roomCode = "";
+        isHost = false;
+        isReady = false;
+        peers = {};
+        $("copy-invite-btn").classList.add("hidden");
+        $("ready-btn").classList.add("hidden");
+        $("start-live-btn").classList.add("hidden");
+        $("leave-room-btn").classList.add("hidden");
+        $("live-roster").classList.add("hidden");
+        $("live-status").textContent = t("liveLeft");
+      }
+
+      function joinChannel(code, asHost) {
+        if (!initSupabase()) {
+          $("live-config-warn").classList.remove("hidden");
+          return;
+        }
+        $("live-config-warn").classList.add("hidden");
+        leaveRoom();
+        roomCode = code.toUpperCase();
+        isHost = asHost;
+        isReady = asHost;
+
+        roomChannel = sbClient.channel("keyclash_room_" + roomCode, {
+          config: { presence: { key: myClientId }, broadcast: { self: false } }
+        });
+
+        roomChannel
+          .on("presence", { event: "sync" }, () => {
+            const presenceState = roomChannel.presenceState();
+            const nextPeers = {};
+            Object.keys(presenceState).forEach((key) => {
+              const info = presenceState[key][0] || {};
+              nextPeers[key] = {
+                name: String(info.name || "Player").replace(/[<>&"]/g, "").slice(0, 16), rp: Number(info.rp) || 0,
+                ready: Boolean(info.ready),
+                prog: peers[key] ? peers[key].prog : 0,
+                netWpm: peers[key] ? peers[key].netWpm : 0
+              };
+            });
+            peers = nextPeers;
+            renderRoster();
+            drawTracks(Number($("s-prog").textContent.replace("%", "")) || 0, Number($("s-net").textContent) || 0);
+          })
+          .on("broadcast", { event: "start" }, (msg) => {
+            if (msg.payload && msg.payload.text) {
+              startCountdown(msg.payload.text);
+            }
+          })
+          .on("broadcast", { event: "progress" }, (msg) => {
+            const p = msg.payload;
+            if (!p || !p.id) return;
+            if (!peers[p.id]) peers[p.id] = { name: String(p.name).replace(/[<>&"]/g, "").slice(0, 16), ready: true };
+            peers[p.id].prog = p.prog;
+            peers[p.id].netWpm = p.netWpm;
+            drawTracks(Number($("s-prog").textContent.replace("%", "")) || 0, Number($("s-net").textContent) || 0);
+          })
+          .subscribe(async (status) => {
+            if (status === "SUBSCRIBED") {
+              await roomChannel.track({ name: state.name, ready: isReady });
+              $("live-status").textContent = `${asHost ? t("liveWaitingHost") : t("liveJoined")} ${roomCode}`;
+              $("live-status").classList.remove("hidden");
+              $("copy-invite-btn").classList.remove("hidden");
+              $("ready-btn").classList.remove("hidden");
+              $("ready-btn").textContent = isReady ? t("readyActive") : t("readyBtn");
+              $("start-live-btn").classList.toggle("hidden", !asHost);
+              $("leave-room-btn").classList.remove("hidden");
+            } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              $("live-status").textContent = t("liveReconnecting");
+              $("live-status").classList.remove("hidden");
+            }
+          });
+      }
+
+      $("create-room-btn").addEventListener("click", () => {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        joinChannel(code, true);
+      });
+
+      $("join-room-btn").addEventListener("click", () => {
+        const code = $("join-code-input").value.trim().toUpperCase();
+        if (code.length < 4) return;
+        joinChannel(code, false);
+      });
+
+      $("copy-invite-btn").addEventListener("click", () => {
+        if (!roomCode) return;
+        const url = location.href.split("?")[0] + "?room=" + encodeURIComponent(roomCode);
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        $("live-status").textContent = t("copiedInvite") + ": " + url;
+      });
+
+      $("ready-btn").addEventListener("click", async () => {
+        if (!roomChannel) return;
+        isReady = !isReady;
+        $("ready-btn").textContent = isReady ? t("readyActive") : t("readyBtn");
+        await roomChannel.track({ name: state.name, ready: isReady });
+      });
+
+      $("start-live-btn").addEventListener("click", () => {
+        if (!roomChannel) return;
+        const text = pickSentence();
+        roomChannel.send({ type: "broadcast", event: "start", payload: { text: text } });
+        startCountdown(text);
+      });
+
+      $("leave-room-btn").addEventListener("click", leaveRoom);
+
+      /* ---------------------------------------------------------
+         8. INTERACTIVE 9-STEP TUTORIAL WITH INLINE SVG DIAGRAMS
+      --------------------------------------------------------- */
+      const TUT_SVGS = [
+        `<svg width="260" height="58" viewBox="0 0 260 58" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="10" width="60" height="38" stroke="#f5f5f5"/><text x="34" y="33" fill="#f5f5f5" font-size="10" text-anchor="middle">PC 1</text><line x1="64" y1="29" x2="100" y2="29" stroke="#8a8a8a" stroke-dasharray="3 3"/><rect x="100" y="6" width="60" height="46" stroke="#f5f5f5" fill="#1f1f1f"/><text x="130" y="33" fill="#f5f5f5" font-size="9" text-anchor="middle">CLOUD</text><line x1="160" y1="29" x2="196" y2="29" stroke="#8a8a8a" stroke-dasharray="3 3"/><rect x="196" y="10" width="60" height="38" stroke="#f5f5f5"/><text x="226" y="33" fill="#f5f5f5" font-size="10" text-anchor="middle">PC 2</text></svg>`,
+        `<svg width="220" height="54" viewBox="0 0 220 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="200" height="34" stroke="#f5f5f5" fill="#141414"/><circle cx="30" cy="27" r="8" stroke="#f5f5f5"/><text x="50" y="31" fill="#f5f5f5" font-size="11">Player Name</text></svg>`,
+        `<svg width="240" height="54" viewBox="0 0 240 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="8" width="220" height="16" stroke="#8a8a8a"/><text x="18" y="19" fill="#8a8a8a" font-size="9">SUPABASE_URL</text><rect x="10" y="30" width="220" height="16" stroke="#8a8a8a"/><text x="18" y="41" fill="#8a8a8a" font-size="9">ANON_PUBLIC_KEY</text></svg>`,
+        `<svg width="200" height="54" viewBox="0 0 200 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="10" width="120" height="34" stroke="#f5f5f5" fill="#1f1f1f"/><text x="100" y="31" fill="#f5f5f5" font-size="13" font-family="monospace" text-anchor="middle">K7M4P9</text></svg>`,
+        `<svg width="240" height="54" viewBox="0 0 240 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="12" width="150" height="30" stroke="#8a8a8a"/><text x="20" y="30" fill="#f5f5f5" font-size="10">?room=K7M4P9</text><rect x="170" y="12" width="60" height="30" fill="#f5f5f5"/><text x="200" y="31" fill="#0a0a0a" font-size="10" font-weight="bold" text-anchor="middle">COPY</text></svg>`,
+        `<svg width="220" height="54" viewBox="0 0 220 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="12" width="110" height="30" stroke="#f5f5f5"/><text x="65" y="31" fill="#f5f5f5" font-size="11" font-family="monospace" text-anchor="middle">K7M4P9</text><rect x="130" y="12" width="80" height="30" stroke="#f5f5f5" fill="#1f1f1f"/><text x="170" y="31" fill="#f5f5f5" font-size="10" text-anchor="middle">JOIN</text></svg>`,
+        `<svg width="240" height="54" viewBox="0 0 240 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="104" height="34" stroke="#f5f5f5"/><text x="62" y="31" fill="#f5f5f5" font-size="10" text-anchor="middle">A: READY</text><rect x="126" y="10" width="104" height="34" stroke="#f5f5f5"/><text x="178" y="31" fill="#f5f5f5" font-size="10" text-anchor="middle">B: READY</text></svg>`,
+        `<svg width="260" height="54" viewBox="0 0 260 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="12" width="240" height="10" fill="#1f1f1f" stroke="#2c2c2c"/><rect x="10" y="12" width="180" height="10" fill="#f5f5f5"/><rect x="10" y="32" width="240" height="10" fill="#1f1f1f" stroke="#2c2c2c"/><rect x="10" y="32" width="140" height="10" fill="#8a8a8a"/><line x1="248" y1="8" x2="248" y2="46" stroke="#f5f5f5" stroke-width="2"/></svg>`,
+        `<svg width="220" height="54" viewBox="0 0 220 54" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="60" height="34" stroke="#f5f5f5"/><text x="40" y="31" fill="#f5f5f5" font-size="11" text-anchor="middle">#1</text><rect x="80" y="10" width="60" height="34" stroke="#8a8a8a"/><text x="110" y="31" fill="#8a8a8a" font-size="11" text-anchor="middle">WPM</text><rect x="150" y="10" width="60" height="34" stroke="#8a8a8a"/><text x="180" y="31" fill="#8a8a8a" font-size="11" text-anchor="middle">ACC</text></svg>`
+      ];
+
+      let tutStep = 0;
+      function renderTutorial() {
+        const steps = I18N[lang].tutSteps;
+        const s = steps[tutStep];
+        $("tut-step-label").textContent = `STEP ${tutStep + 1} / ${steps.length}`;
+        $("tut-progress-fill").style.width = `${Math.round(((tutStep + 1) / steps.length) * 100)}%`;
+        $("tut-title").textContent = s.t;
+        $("tut-body").textContent = s.b;
+        $("tut-diagram").innerHTML = TUT_SVGS[tutStep] || "";
+        $("tut-back-btn").disabled = tutStep === 0;
+        $("tut-next-btn").textContent = tutStep === steps.length - 1 ? t("finishTut") : t("next");
+      }
+      function openTutorial() {
+        tutStep = 0;
+        renderTutorial();
+        $("tut-modal").classList.remove("hidden");
+      }
+      $("open-tut-btn").addEventListener("click", openTutorial);
+      $("replay-tut-btn").addEventListener("click", openTutorial);
+      $("tut-skip-btn").addEventListener("click", () => $("tut-modal").classList.add("hidden"));
+      $("tut-back-btn").addEventListener("click", () => { if (tutStep > 0) { tutStep--; renderTutorial(); } });
+      $("tut-next-btn").addEventListener("click", () => {
+        if (tutStep < I18N[lang].tutSteps.length - 1) { tutStep++; renderTutorial(); }
+        else { $("tut-modal").classList.add("hidden"); }
+      });
+
+      /* ---------------------------------------------------------
+         9. EVENT WIRING
+      --------------------------------------------------------- */
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          const v = b.dataset.view;
+          document.querySelectorAll(".view").forEach((s) => s.classList.remove("active"));
+
+          if (v === "profile") {
+            $("view-profile").classList.add("active");
+            renderProfile();
+            return;
+          }
+          if (v === "settings") {
+            $("view-settings").classList.add("active");
+            return;
+          }
+
+          mode = v;
+          $("view-race").classList.add("active");
+          $("content-controls").classList.toggle("hidden", v === "learn");
+          $("bot-seg").classList.toggle("hidden", v !== "bot");
+          $("learn-seg").classList.toggle("hidden", v !== "learn");
+          $("live-panel").classList.toggle("hidden", v !== "live");
+
+          if (v === "live") {
+            $("live-config-warn").classList.toggle("hidden", Boolean(state.sbUrl && state.sbKey));
+          }
+          resetRace();
+        });
+      });
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          lang = b.dataset.lang;
+          state.lang = lang;
+          saveState();
+          applyI18n();
+          resetRace();
+        });
+      });
+
+      $("cat-select").addEventListener("change", (e) => {
+        category = e.target.value;
+        resetRace();
+      });
+
+      $("num-toggle").addEventListener("change", (e) => {
+        useNumbers = e.target.checked;
+        resetRace();
+      });
+
+      document.querySelectorAll("#bot-seg button").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#bot-seg button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          botWpm = Number(b.dataset.wpm);
+          resetRace();
+        });
+      });
+
+      document.querySelectorAll("#learn-seg button").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#learn-seg button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          drillKey = b.dataset.drill;
+          resetRace();
+        });
+      });
+
+      $("restart").addEventListener("click", () => resetRace());
+
+      $("save-name").addEventListener("click", () => {
+        state.name = $("pname").value.trim() || "Player";
+        saveState();
+        $("save-name").textContent = t("saved");
+        setTimeout(() => { $("save-name").textContent = t("save"); }, 1000);
+      });
+
+      $("save-sb-btn").addEventListener("click", () => {
+        state.sbUrl = $("sb-url-input").value.trim();
+        state.sbKey = $("sb-key-input").value.trim();
+        saveState();
+        initSupabase();
+        $("sb-status").textContent = t("sbSaved");
+      });
+
+      $("clear-sb-btn").addEventListener("click", () => {
+        state.sbUrl = "";
+        state.sbKey = "";
+        $("sb-url-input").value = "";
+        $("sb-key-input").value = "";
+        saveState();
+        sbClient = null;
+        $("sb-status").textContent = t("sbCleared");
+      });
+
+      $("clear-hist-btn").addEventListener("click", () => {
+        state.hist = [];
+        saveState();
+        renderProfile();
+      });
+
+      $("reset-all-btn").addEventListener("click", () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        lang = state.lang;
+        applyI18n();
+        resetRace();
+      });
+
+
+      /* ===== KEYCLASH v6 add-ons ===== */
+      const el = (tag, attrs, html) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html) e.innerHTML = html; return e; };
+      const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+
+      // Themes: bg, surface, text, muted, accent
+      const THEMES = {Midnight:"0a0a0a 141414 f5f5f5 8a8a8a f5f5f5",Serika:"323437 2c2e31 d1d0c5 7c7f83 e2b714",Dracula:"282a36 343746 f8f8f2 8b93b8 bd93f9",Nord:"2e3440 3b4252 eceff4 8892a6 88c0d0",Ocean:"0b1c2c 122a40 d8ecff 6d8aa8 36c5f0",Forest:"14201a 1d2e25 e4efe6 7d9a86 7bd88f",Sunset:"2b1630 3d2142 ffe9df b48aa8 ff7a59",Sakura:"fff0f4 ffffff 4a2a36 a77c8b e0567f",Paper:"f6f6f2 ffffff 222222 777777 2563eb",Matrix:"000000 071207 b6ffb6 3f8f3f 00ff41",Synthwave:"1a1033 26184a f4eaff 8d79b8 ff3cac",Lava:"170807 2a0f0c ffe4d6 a8776a ff4d1c",Ice:"eaf6fb ffffff 12303f 62808f 0891b2",Coffee:"2a211c 372c25 efe0cf a08d7d d69a5c",Gameboy:"9bbc0f 8bac0f 0f380f 306230 0f380f",Vampire:"100508 1f0b11 f3dbe0 8c5a66 e11d48",Mint:"e9fbf3 ffffff 133b2c 5e8775 059669",Royal:"0f1240 191d5c eef0ff 8389c4 ffd23f",Candy:"2d1b4e 3d2766 fff5fd b39ddb 5ef2d6",Carbon:"313131 3d3d3d f0f0f0 999999 f66e0d"};
+      const FONTS = ["JetBrains Mono","Roboto Mono","Fira Code","Space Mono","IBM Plex Mono","Source Code Pro","Ubuntu Mono","Courier Prime","Inter","Lexend","Nunito","Poppins","Comic Neue","Press Start 2P","VT323","Orbitron","Caveat","Merriweather"];
+      document.head.appendChild(el("link", { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?" + FONTS.map((f) => "family=" + f.replace(/ /g, "+")).join("&") + "&display=swap" }));
+      document.head.appendChild(el("style", {}, `
+        body{background:var(--bg);color:var(--text);transition:background .2s}
+        #words{font-family:var(--typefont),monospace!important;font-size:var(--typesize,1.6rem)!important;line-height:1.9!important;color:var(--muted)!important;max-height:5.7em;overflow:hidden;position:relative;cursor:text;user-select:none}
+        #words .w{display:inline-block;white-space:pre}
+        #words .ch-ok{color:var(--text)!important;background:none!important}
+        #words .ch-err{color:#ff5468!important;background:rgba(255,84,104,.18)!important}
+        #words .ch-cur{color:var(--muted);background:none!important;box-shadow:-2px 0 0 var(--accent);animation:blink 1s step-end infinite}
+        @keyframes blink{50%{box-shadow:-2px 0 0 transparent}}
+        .btn-primary,.nav-btn.active{background:var(--accent)!important;color:var(--bg)!important;border-color:var(--accent)!important}
+        #kc-bar,.kc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+        #arena{position:relative;height:360px;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-family:var(--typefont),monospace}
+        #arena b{position:absolute;white-space:nowrap;font-size:1.2rem}
+        #view-games{display:none}#view-games.active{display:block}
+        #gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;padding:20px}
+        #gate div{display:grid;gap:10px;width:min(320px,100%)}
+        #gate input,#ginp{padding:12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:1rem}`));
+
+      const bar = el("div", { id: "kc-bar" });
+      const pick = (label, opts, value, onChange) => { const s = el("select", { title: label, ariaLabel: label }); opts.forEach((o) => s.add(new Option(o, o))); s.value = value; s.onchange = () => onChange(s.value); return s; };
+      function applyLook() {
+        const c = (THEMES[state.theme] || THEMES.Midnight).split(" ").map((x) => "#" + x);
+        const r = document.documentElement.style;
+        ["--bg","--surface","--text","--muted","--accent"].forEach((v, i) => r.setProperty(v, c[i]));
+        r.setProperty("--surface-2", c[1]); r.setProperty("--border", c[3] + "55");
+        r.setProperty("--typefont", '"' + (state.font || FONTS[0]) + '"'); r.setProperty("--typesize", state.size || "1.6rem");
+      }
+      const setLook = (k) => (v) => { state[k] = v; saveState(); applyLook(); };
+      const badge = el("strong");
+      const logout = el("button", { textContent: "Log out", onclick: () => { sessionStorage.removeItem("kc_user"); location.href = location.pathname; } });
+      bar.append(pick("Theme", Object.keys(THEMES), state.theme || "Serika", setLook("theme")), pick("Font", FONTS, state.font || FONTS[0], setLook("font")), pick("Text size", ["1.2rem","1.6rem","2rem","2.4rem"], state.size || "1.6rem", setLook("size")), badge, logout);
+      state.theme = state.theme || "Serika"; applyLook();
+      $("view-race").before(bar);
+
+      function showXp() { const x = state.xp || 0, lv = Math.floor(Math.sqrt(x / 100)) + 1; badge.textContent = `${state.name} · Level ${lv} · ${x}/${lv * lv * 100} XP`; }
+      function addXp(n) { state.xp = Math.max(0, (state.xp || 0) + Math.round(n)); saveState(); showXp(); }
+      showXp();
+
+      // Word lists (frequency ordered, downloaded once per visit)
+      let WORDS = "the of and to a in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part".split(" ");
+      const TOP200 = "the be of and a to in he have it that for they with as not on she at by this we you do but from or which one would all will there say who make when can more if no man out other so what time up go about than into could state only new year some take come these know see use get like then first any work now may such give over think most even find day also after way many must look before great back through long where much should well people down own just because good each those feel seem how high too place little world very still nation hand old life tell write become here show house both between need mean call develop under last right move thing general school never same another begin while number part turn real leave might want point form off child few small since against ask late home interest large person end open public follow during present without again hold govern around possible head consider word program problem however lead system set order eye plan run keep face fact group play stand increase early course change help line".split(" ");
+      let allWords = null, listSize = "200", count = 50;
+      fetch("https://cdn.jsdelivr.net/gh/first20hours/google-10000-english@master/google-10000-english-no-swears.txt")
+        .then((r) => { if (!r.ok) throw 0; return r.text(); })
+        .then((t) => { const junk = new Set("ur re st de al en el la le un ii iii uk eu pc tv cd dvd usa pm am ie eg id os ip ad ed mr ms dr jr co inc ltd llc html url php xml pdf faq gmt est pst rss usr www http com org net info src img jpg gif bin var api sql cgi asp nt ex de th nd rd vs etc ok os pp vol ca ny la tx fl uk au nz mb gb kb ft mm cm kg lb oz hr min sec jan feb mar apr jun jul aug sep sept oct nov dec mon tue wed thu fri sat sun fax isbn usb lcd mp ram rom hp ibm xp xl xx xxx dc ne se sw nw".split(" ")), short = new Set("a i an as at be by do go he if in is it me my no of on or so to up us we".split(" ")); allWords = t.split(/\s+/).filter((w) => w.length > 2 ? !junk.has(w) : short.has(w)); if (mode === "words") resetRace(); })
+        .catch(() => { $("msg").textContent = "Couldn't download the big word lists, using the small built-in one."; });
+      const makeWords = () => { const pool = listSize === "200" ? TOP200 : allWords ? allWords.slice(0, parseInt(listSize) * 1000) : TOP200; return Array.from({ length: count }, () => rnd(pool) + (useNumbers && Math.random() < .1 ? " " + Math.floor(Math.random() * 1000) : "")).join(" "); };
+      const basePick = pickSentence;
+      pickSentence = () => (mode === "words" || mode === "live") && state.liveWords !== false ? makeWords() : basePick();
+
+      const wbar = el("div", { className: "kc-row hidden" });
+      wbar.append("Common words", pick("Word list", ["200","1k","2k","5k","10k"], "200", (v) => { listSize = v; resetRace(); }), "Length", pick("Word count", ["10","25","50","100"], "50", (v) => { count = +v; resetRace(); }));
+      $("view-race").prepend(wbar);
+
+      drawWords = (typed) => {
+        const a = normUz(targetText), b = normUz(typed); let i = 0;
+        $("words").innerHTML = targetText.split(/(?<= )/).map((w) => '<span class="w">' + [...w].map((ch) => { const k = i++; return `<span class="${k < b.length ? (a[k] === b[k] ? "ch-ok" : "ch-err") : k === b.length ? "ch-cur" : ""}">${ch.replace("<", "&lt;")}</span>`; }).join("") + "</span>").join("");
+        const cur = $("words").querySelector(".ch-cur");
+        if (cur) $("words").scrollTop = cur.parentNode.offsetTop - cur.parentNode.offsetHeight;
+      };
+      $("words").onclick = () => $("inp").focus();
+      $("inp").addEventListener("keydown", (e) => { if (e.key === "Tab" && mode !== "live") { e.preventDefault(); resetRace(); $("inp").focus(); } });
+      const baseFinish = finishRace;
+      finishRace = (net, raw, acc) => { if (finished) return; baseFinish(net, raw, acc); const won = state.hist[0].won, back = xpStake; xpStake = 0;
+        state.streak = won ? (state.streak || 0) + 1 : 0;
+        const gain = Math.round(won ? back + net * acc / 100 + Math.min(25, botWpm / 4) + Math.min(50, state.streak * 5) : back - 20);
+        addXp(gain); const shown = gain - back;
+        $("msg").textContent += ` | ${shown >= 0 ? "+" : ""}${shown} XP${won ? `, win streak ${state.streak}` : ""}`; };
+
+      // Quick match queue with bot backup
+      let xpStake = 0, queue = null, qTimer = null, qWait = null;
+      const qBtn = el("button", { className: "btn-primary", textContent: "Quick match" });
+      const qMsg = el("span");
+      bar.append(qBtn, qMsg);
+      const waitMs = () => 10000 + Math.random() * 20000;
+      let clock = null;
+      function searchClock() { let s = 0; clearInterval(clock); const tick = () => { qMsg.textContent = `Searching for players… ${s++}s`; }; tick(); clock = setInterval(tick, 1000); }
+      const navTo = (v) => document.querySelector(`[data-view="${v}"]`).click();
+      function stopQueue(msg) { clearTimeout(qTimer); clearTimeout(qWait); clearInterval(clock); if (queue) sbClient.removeChannel(queue); queue = null; qBtn.textContent = "Quick match"; qMsg.textContent = msg || ""; }
+      function botMatch() {
+        stopQueue("No players in queue. You're racing a bot at your average speed.");
+        navTo("bot"); botWpm = Math.max(1, Math.min(300, Math.round(state.races && state.sumWpm ? state.sumWpm / state.races : 35)));
+        startCountdown(makeWords());
+      }
+      function matched(code, host, n) {
+        stopQueue("Match found!"); navTo("live"); joinChannel(code, host);
+        if (!host) return;
+        let tries = 0;
+        const wait = setInterval(() => {
+          if (roomCode !== code) return clearInterval(wait);
+          if (Object.keys(peers).length >= n || ++tries > 16) {
+            clearInterval(wait);
+            if (Object.keys(peers).length > 1) $("start-live-btn").click(); else botMatch();
+          }
+        }, 500);
+      }
+      qBtn.onclick = () => {
+        if (queue || qTimer && qBtn.textContent === "Cancel") return stopQueue();
+        leaveRoom(); qBtn.textContent = "Cancel";
+        if (!initSupabase()) { searchClock(); qTimer = setTimeout(botMatch, waitMs()); return; }
+        searchClock();
+        const q = queue = sbClient.channel("kc_queue" + (wantRanked ? "_ranked" : ""), { config: { presence: { key: myClientId } } });
+        const since = Date.now(); let gathering = false;
+        const waiting = () => Object.entries(q.presenceState()).sort((a, b) => a[1][0].since - b[1][0].since || a[0].localeCompare(b[0])).map((x) => x[0]);
+        q.on("broadcast", { event: "match" }, ({ payload }) => { if (payload.ids.includes(myClientId)) matched(payload.code, false, payload.ids.length); })
+          .on("presence", { event: "sync" }, () => {
+            const ids = waiting();
+            if (ids.length < 2) return;
+            const spot = ids.indexOf(myClientId);
+            if (spot > 0 && spot < 5) { clearTimeout(qTimer); qTimer = setTimeout(botMatch, 9000); }
+            if (spot !== 0 || gathering) return;
+            gathering = true; clearTimeout(qTimer);
+            qWait = setTimeout(async () => {
+              const group = waiting().slice(0, 5);
+              if (group.length < 2) { gathering = false; qTimer = setTimeout(botMatch, 5000); return; }
+              const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+              await q.send({ type: "broadcast", event: "match", payload: { code, ids: group } });
+              matched(code, true, group.length);
+            }, 3000);
+          })
+          .subscribe((s) => { if (s === "SUBSCRIBED") q.track({ since }); });
+        qTimer = setTimeout(botMatch, waitMs());
+      };
+
+      // Minigames
+      const games = el("section", { id: "view-games", className: "view" }, '<div class="kc-row" id="gpick"></div><p id="ghud">Pick a game. Type the word to clear it.</p><div id="arena"></div><input id="ginp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type here" style="width:100%;margin-top:10px">');
+      $("view-race").after(games);
+      let gLoop = null;
+      const stopGame = () => { clearInterval(gLoop); gLoop = null; };
+      function play(kind) {
+        stopGame(); const A = $("arena"), I = $("ginp"); A.innerHTML = ""; I.value = ""; I.focus();
+        let score = 0, lives = 3, items = [], tick = 0;
+        const word = () => kind === "Letter Pop" ? rnd("abcdefghijklmnopqrstuvwxyz") : rnd((allWords || WORDS).slice(0, 1000));
+        const solo = kind === "Time Bomb";
+        const spawn = () => { const w = word(), e = el("b", { textContent: w }); const it = { w, e, x: kind === "Zombie Rush" ? 100 : solo ? 45 : Math.random() * 82, y: kind === "Zombie Rush" ? Math.random() * 88 : solo ? 45 : 0, left: Math.max(2500, 6000 - score * 150) }; A.append(e); items.push(it); };
+        const drop = (it) => { it.e.remove(); items = items.filter((i) => i !== it); };
+        I.oninput = () => { const hit = items.find((i) => i.w === I.value.trim().toLowerCase()); if (hit && gLoop) { drop(hit); score++; I.value = ""; } };
+        gLoop = setInterval(() => {
+          if (solo ? !items.length : tick % Math.max(12, 32 - score) === 0) spawn();
+          tick++;
+          items.slice().forEach((it) => {
+            const speed = .45 + score * .015;
+            if (kind === "Zombie Rush") it.x -= speed; else if (!solo) it.y += speed * 1.2; else it.left -= 50;
+            it.e.style.left = it.x + "%"; it.e.style.top = it.y + "%";
+            it.e.textContent = (kind === "Zombie Rush" ? "🧟 " : solo ? "💣 " + Math.ceil(it.left / 1000) + " " : "") + it.w;
+            if (it.x < 0 || it.y > 92 || it.left <= 0) { drop(it); lives--; }
+          });
+          $("ghud").textContent = `${kind}: score ${score}, lives ${Math.max(0, lives)}`;
+          if (lives <= 0) { stopGame(); addXp(score * 3); $("ghud").textContent = `Game over. Score ${score}, +${score * 3} XP. Pick a game to play again.`; }
+        }, 50);
+      }
+      ["Word Rain","Zombie Rush","Time Bomb","Letter Pop"].forEach((n) => games.querySelector("#gpick").append(el("button", { textContent: n, onclick: () => play(n) })));
+
+      // Extra nav tabs
+      const wordsBtn = el("button", { className: "nav-btn", textContent: "Words" }), gamesBtn = el("button", { className: "nav-btn", textContent: "Games" });
+      $("main-nav").prepend(wordsBtn, gamesBtn);
+      document.querySelectorAll("#main-nav .nav-btn").forEach((b) => b.addEventListener("click", () => { if (b !== gamesBtn) { stopGame(); games.classList.remove("active"); } if (b !== wordsBtn) wbar.classList.add("hidden"); }));
+      wordsBtn.onclick = () => { navTo("race"); document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === wordsBtn)); mode = "words"; wbar.classList.remove("hidden"); resetRace(); };
+      gamesBtn.onclick = () => { document.querySelectorAll(".view,.nav-btn").forEach((v) => v.classList.remove("active")); games.classList.add("active"); gamesBtn.classList.add("active"); };
+
+      // Accounts (stored in this browser)
+      async function hash(pw, salt) {
+        const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 150000 }, k, 256);
+        return Array.from(new Uint8Array(bits)).join(".");
+      }
+      if (!KC_USER) {
+        const gate = el("div", { id: "gate" }, '<div><h1>KEYCLASH</h1><input id="au" placeholder="Username" maxlength="16" autocomplete="username"><input id="ap" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><button class="btn-primary" id="alogin">Log in</button><button id="anew">Create account</button><span id="amsg" role="alert"></span></div>');
+        document.body.append(gate);
+        const auth = async (create) => {
+          const u = $("au").value.trim().toLowerCase(), p = $("ap").value, say = (m) => { $("amsg").textContent = m; };
+          if (!/^[a-z0-9_]{3,16}$/.test(u)) return say("Username: 3–16 letters, numbers or _");
+          if (p.length < 6) return say("Password needs at least 6 characters");
+          const db = JSON.parse(localStorage.getItem("kc_accounts") || "{}");
+          const has = Object.prototype.hasOwnProperty.call(db, u);
+          if (create) {
+            if (has) return say("That username is taken");
+            const salt = String(crypto.getRandomValues(new Uint32Array(4)));
+            db[u] = { salt, hash: await hash(p, salt), fails: 0, until: 0 };
+            localStorage.setItem("kc_v5_u_" + u, JSON.stringify(Object.assign({}, state, { name: u })));
+          } else {
+            if (!has) return say("No account with that name. Create one first.");
+            const a = db[u];
+            if (Date.now() < a.until) return say(`Account locked. Try again in ${Math.ceil((a.until - Date.now()) / 1000)}s`);
+            if (await hash(p, a.salt) !== a.hash) {
+              if (++a.fails >= 5) { a.until = Date.now() + 300000; a.fails = 0; }
+              localStorage.setItem("kc_accounts", JSON.stringify(db));
+              return say(a.until > Date.now() ? "5 wrong tries. Account locked for 5 minutes." : "Wrong password");
+            }
+            a.fails = 0;
+          }
+          localStorage.setItem("kc_accounts", JSON.stringify(db));
+          sessionStorage.setItem("kc_user", u); location.reload();
+        };
+        $("alogin").onclick = () => auth(false); $("anew").onclick = () => auth(true);
+        $("ap").onkeydown = (e) => { if (e.key === "Enter") auth(false); };
+      }
+
+
+      /* ===== Ranked, leaderboard, life ===== */
+      const RANKS = [["Bronze",0,"#c47a45",25],["Silver",100,"#b9c4d0",35],["Gold",250,"#f2c14e",45],["Platinum",450,"#4fd1c5",55],["Diamond",700,"#60a5fa",70],["Master",1000,"#c084fc",85],["Legend",1400,"#ff5468",100]];
+      const rankOf = (rp) => RANKS.filter((r) => rp >= r[1]).pop();
+      const emblem = (rp, s) => { const r = rankOf(rp), i = RANKS.indexOf(r); return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" role="img" aria-label="${r[0]}"><path d="M32 3 58 13V32C58 48 46 57 32 62 18 57 6 48 6 32V13Z" fill="${r[2]}" stroke="#fff8" stroke-width="3"/>${i > 3 ? '<path d="m32 9 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#fff"/>' : ""}${Array.from({ length: i % 3 + 1 }, (_, n) => `<path d="m18 ${38 + n * 7} 14-7 14 7" fill="none" stroke="#111a" stroke-width="4"/>`).join("")}</svg>`; };
+      document.head.appendChild(el("style", {}, `
+        .track-lane{position:relative;overflow:visible!important;margin-top:14px}
+        .car{position:absolute;top:50%;transform:translate(0,-60%) scaleX(-1);margin-left:-4px;font-size:1.6rem;transition:left .25s;z-index:2}
+        #hero{display:flex;align-items:center;gap:14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;flex-wrap:wrap}
+        #road{flex:1;min-width:180px;height:54px;position:relative;overflow:hidden;border-radius:8px;background:repeating-linear-gradient(90deg,var(--accent) 0 24px,transparent 24px 48px) 0 50%/48px 3px repeat-x,var(--bg);animation:road .7s linear infinite}
+        #road span{position:absolute;font-size:1.7rem;transform:scaleX(-1);animation:drive 5s ease-in-out infinite alternate}
+        @keyframes road{to{background-position:-48px 50%,0 0}} @keyframes drive{from{left:5%}to{left:82%}}
+        .conf{position:fixed;top:-30px;z-index:998;font-size:1.5rem;pointer-events:none;animation:fall 2.2s ease-in forwards}
+        @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+        #view-board{display:none}#view-board.active{display:block}
+        .lb{display:flex;gap:12px;align-items:center;padding:8px 12px;margin-bottom:6px;background:var(--surface);border:1px solid var(--border);border-radius:10px}.lb em{margin-left:auto;font-style:normal}
+        @media (prefers-reduced-motion:reduce){#road,#road span,.conf{animation:none}}`));
+      let wantRanked = false, rankedLive = false, lobby = null;
+      const hero = el("div", { id: "hero" });
+      const rankBox = el("div"), road = el("div", { id: "road" }, '<span style="top:0">🏎️</span><span style="top:22px;animation-duration:3.6s">🚓</span>');
+      const rBtn = el("button", { className: "btn-primary", textContent: "🏆 Play ranked" });
+      
+      const sound = el("button", { onclick: () => { state.mute = !state.mute; saveState(); paint(); } });
+      const online = el("span");
+      hero.append(rankBox, road, rBtn, sound, online);
+      bar.after(hero);
+      function paint() {
+        const rp = state.rp || 0, r = rankOf(rp), next = RANKS[RANKS.indexOf(r) + 1];
+        rankBox.style.cssText = "display:flex;gap:10px;align-items:center";
+        rankBox.innerHTML = `${av(state.avatar, 56)}${emblem(rp, 56)}<div><b>${r[0]}</b><br><small>${rp} RP${next ? `, ${next[1] - rp} to ${next[0]}` : ""}</small></div>`;
+        sound.textContent = state.mute ? "🔇 Sound off" : "🔊 Sound on";
+      }
+
+      let ac = null;
+      function beep(freq, dur) { if (state.mute) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = freq; g.gain.value = .04; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur); } catch (e) {} }
+      $("inp").addEventListener("input", () => beep($("words").querySelectorAll(".ch-err").length ? 160 : 520, .03));
+      const party = (icon) => { for (let i = 0; i < 30; i++) { const c = el("span", { className: "conf", textContent: icon || rnd(["🎉","⭐","✨","🏁"]) }); c.style.left = Math.random() * 98 + "vw"; c.style.animationDelay = Math.random() * .5 + "s"; document.body.append(c); setTimeout(() => c.remove(), 3000); } };
+
+      // Ranked: the stake is taken at GO and refunded on a win, so quitting counts as a loss
+      rBtn.onclick = () => { if (qBtn.textContent !== "Cancel") { wantRanked = true; } qBtn.onclick(); };
+      const quickClick = qBtn.onclick;
+      qBtn.onclick = (e) => { if (e) wantRanked = false; quickClick(); };
+      ["create-room-btn","join-room-btn"].forEach((id) => $(id).addEventListener("click", () => { wantRanked = false; }));
+      const baseReset = resetRace;
+      resetRace = (a, b) => { rankedLive = false; baseReset(a, b); };
+      $("restart").addEventListener("click", () => { rankedLive = false; });
+      const baseCount = startCountdown;
+      startCountdown = (text) => {
+        baseCount(text); beep(440, .15);
+        if (!wantRanked) return;
+        wantRanked = false; rankedLive = true;
+        const before = state.rp || 0; state.rp = Math.max(0, before - 15); state.stake = before - state.rp; saveState(); paint();
+        qMsg.textContent = "Ranked race: win for +25 RP, lose or quit for -15.";
+      };
+      const botStart = botMatch;
+      botMatch = () => { const ranked = wantRanked; botStart(); if (ranked) qMsg.textContent += ` Ranked bot: ${botWpm} WPM.`; };
+      const beforeRank = finishRace;
+      finishRace = (net, raw, acc) => {
+        if (finished) return;
+        const ranked = rankedLive; beforeRank(net, raw, acc);
+        const won = state.hist[0].won;
+        if (ranked) {
+          rankedLive = false;
+          const old = rankOf((state.rp || 0) + state.stake)[0];
+          if (won) state.rp += state.stake + 25;
+          saveState(); paint();
+          $("msg").textContent += won ? " | +25 RP" : ` | -${state.stake} RP`;
+          const now = rankOf(state.rp)[0];
+          if (won && now !== old) qMsg.textContent = `Rank up! You're now ${now}.`;
+        }
+        if (won) { party(); beep(880, .25); }
+        lobby && lobby.track(me());
+      };
+
+      // Leaderboard: accounts on this device, plus players online now
+      const me = () => ({ name: state.name, rp: state.rp || 0, best: state.bestWpm || 0, avatar: state.avatar || "" });
+      const board = el("section", { id: "view-board", className: "view" });
+      games.after(board);
+      const clean = (s) => String(s || "").replace(/[<>&"]/g, "").slice(0, 16);
+      const rows = (list) => list.sort((a, b) => b.rp - a.rp || b.best - a.best).slice(0, 20).map((p, i) => `<div class="lb"><b>${["🥇","🥈","🥉"][i] || i + 1}</b>${emblem(p.rp, 32)}<span>${av(p.avatar, 36)} ${clean(p.name)}</span><em>${p.rp} RP, best ${p.best} WPM</em></div>`).join("") || "<p>Nobody here yet. Play a ranked race.</p>";
+      const onlineList = () => lobby ? Object.values(lobby.presenceState()).map((x) => ({ name: x[0].name, avatar: x[0].avatar, rp: Number(x[0].rp) || 0, best: Number(x[0].best) || 0 })) : [];
+      function drawBoard() {
+        const local = Object.keys(JSON.parse(localStorage.getItem("kc_accounts") || "{}")).map((u) => { const s = JSON.parse(localStorage.getItem("kc_v5_u_" + u) || "{}"); return { name: u, rp: s.rp || 0, best: s.bestWpm || 0, avatar: s.avatar || "" }; });
+        board.innerHTML = `<h2>Online now</h2>${lobby ? rows(onlineList()) : "<p>Add Supabase keys in Settings to see online players.</p>"}<h2>Profiles on this device</h2>${rows(local)}`;
+      }
+      const boardBtn = el("button", { className: "nav-btn", textContent: "Leaderboard" });
+      $("main-nav").append(boardBtn);
+      document.querySelectorAll("#main-nav .nav-btn").forEach((b) => b.addEventListener("click", () => { if (b !== boardBtn) board.classList.remove("active"); }));
+      boardBtn.onclick = () => { stopGame(); wbar.classList.add("hidden"); document.querySelectorAll(".view,.nav-btn").forEach((v) => v.classList.remove("active")); board.classList.add("active"); boardBtn.classList.add("active"); drawBoard(); };
+      if (KC_USER && initSupabase()) {
+        lobby = sbClient.channel("kc_lobby", { config: { presence: { key: KC_USER } } });
+        lobby.on("presence", { event: "sync" }, () => { online.textContent = `🟢 ${onlineList().length} online`; if (board.classList.contains("active")) drawBoard(); }).subscribe((s) => { if (s === "SUBSCRIBED") lobby.track(me()); });
+      }
+
+
+      /* ===== Anti-cheat, XP stake, bot speed slider ===== */
+      ["paste","drop"].forEach((n) => $("inp").addEventListener(n, (e) => e.preventDefault()));
+      const prevReset = resetRace;
+      resetRace = (a, b) => { keys = misses = lastLen = 0; rage = 1; xpStake = 0; prevReset(a, b); };
+      $("restart").addEventListener("click", () => { keys = misses = lastLen = 0; rage = 1; xpStake = 0; });
+      const prevCount = startCountdown;
+      startCountdown = (text) => { prevCount(text); xpStake = Math.min(20, state.xp || 0); addXp(-xpStake); };
+      const speed = el("label", { className: "kc-row" });
+      const range = el("input", { type: "range", min: 1, max: 300, value: state.botWpm || 55, ariaLabel: "Bot speed" });
+      const num = el("input", { type: "number", min: 1, max: 300, value: range.value, ariaLabel: "Bot WPM" });
+      num.style.width = "70px";
+      speed.append("Bot speed", range, num, "WPM");
+      $("tracks").before(speed);
+      $("bot-seg").style.display = "none";
+      const setSpeed = (v) => { botWpm = state.botWpm = Math.max(1, Math.min(300, Math.round(+v) || 1)); range.value = num.value = botWpm; saveState(); resetRace(); };
+      range.onchange = () => setSpeed(range.value); num.onchange = () => setSpeed(num.value);
+      const useMine = () => { botWpm = state.botWpm || 55; speed.style.display = hasBot() ? "" : "none"; drawTracks(0, 0); };
+      document.querySelectorAll("#main-nav .nav-btn").forEach((b) => b.addEventListener("click", useMine));
+      useMine();
+
+
+      /* ===== Switchable designs ===== */
+      const BOX = ":is(.panel,#hero,#arena,.track,.lb,.stat)";
+      const DESIGNS = {
+        Racing: "",
+        Zen: `body::before,#hero,.stat,header p{display:none!important} body{background:var(--bg)!important} $B{border:0!important;background:none!important;box-shadow:none!important} button{box-shadow:none!important;border-color:transparent!important;background:none} #words{text-align:center}`,
+        Arcade: `body,button,select{font-family:"Press Start 2P",monospace!important;font-size:.7rem} body::before{display:none} $B,button,select,#inp{border-radius:0!important;border:3px solid var(--text)!important} $B{box-shadow:8px 8px 0 var(--accent)!important}`,
+        Glass: `body{background:linear-gradient(135deg,var(--bg),color-mix(in srgb,var(--accent) 45%,var(--bg)))!important} body::before{display:none} $B{background:color-mix(in srgb,var(--surface) 55%,transparent)!important;backdrop-filter:blur(14px);border-radius:28px!important} button,select,#inp{border-radius:99px!important;box-shadow:none!important}`,
+        Terminal: `body,button,select,h1,h2{font-family:"VT323",monospace!important} body{background:var(--bg)!important;font-size:1.15rem} body::before,#road{display:none!important} $B{border-radius:0!important;border:1px dashed var(--accent)!important;background:none!important;box-shadow:none!important} button{box-shadow:none!important;border-radius:0!important} header h1::before{content:"> "}`,
+        Comic: `body,button,select{font-family:"Comic Neue",cursive!important;font-weight:700} $B,button,select,#inp{border:3px solid var(--text)!important;border-radius:22px 8px 20px 10px!important} $B{box-shadow:6px 7px 0 var(--text)!important} .track:nth-child(odd){rotate:-.4deg}`,
+        Neon: `body::before{display:none} $B,button,select,#inp{border:1px solid var(--accent)!important;box-shadow:0 0 14px var(--accent),inset 0 0 10px color-mix(in srgb,var(--accent) 35%,transparent)!important} h1,h2,.stat-val{text-shadow:0 0 12px var(--accent)!important}`,
+        Notebook: `body{background:repeating-linear-gradient(var(--bg) 0 31px,color-mix(in srgb,var(--muted) 35%,var(--bg)) 31px 32px)!important;font-family:"Caveat",cursive!important;font-size:1.3rem} body::before{display:none} h1,h2,button{font-family:"Caveat",cursive!important;font-size:1.25rem} $B{border-radius:3px!important;background:var(--surface)!important;box-shadow:2px 4px 10px #0003!important;border-left:6px solid var(--accent)!important}`
+      };
+      const skin = el("style"); document.head.appendChild(skin);
+      const useDesign = (name) => { state.design = name; saveState(); skin.textContent = (DESIGNS[name] || "").replaceAll("$B", BOX); };
+      bar.prepend("Design", pick("Design", Object.keys(DESIGNS), state.design || "Racing", useDesign));
+      useDesign(DESIGNS[state.design] !== undefined ? state.design : "Racing");
+
+
+      /* ===== Editable profile ===== */
+      const ICONS = {
+        Helmet: '<path d="M14 40c0-34 46-34 46-8v14H22z" fill="#fff"/><path d="M32 30h28v10H36z" fill="#111"/>',
+        Ninja: '<circle cx="32" cy="32" r="21" fill="#111"/><rect x="14" y="25" width="36" height="11" rx="5" fill="#f3c7a0"/><path d="m21 28 8 3m14-3-8 3" stroke="#111" stroke-width="4"/>',
+        Robot: '<rect x="14" y="18" width="36" height="32" rx="6" fill="#fff"/><path d="M32 18V9" stroke="#fff" stroke-width="4"/><path d="M20 28h9v7h-9zm15 0h9v7h-9zM22 41h20v4H22z" fill="#111"/>',
+        Skull: '<path d="M32 10c30 0 22 32 12 34v8H20v-8C10 42 2 10 32 10z" fill="#fff"/><circle cx="23" cy="31" r="6"/><circle cx="41" cy="31" r="6"/>',
+        Bolt: '<path d="M37 6 14 36h15l-4 22 25-34H34z" fill="#fff"/>',
+        Crown: '<path d="m11 20 12 11 9-19 9 19 12-11-5 29H16z" fill="#fff"/>'
+      };
+      const COLORS = ["#e11d48", "#7c3aed", "#0284c7", "#059669", "#ea580c", "#334155"];
+      const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+      function av(v, s) {
+        const style = `width:${s}px;height:${s}px;border-radius:50%;vertical-align:middle;object-fit:cover`;
+        if (PHOTO.test(v)) return `<img alt="" src="${v}" style="${style}">`;
+        const [icon, color] = String(v || "").split(":");
+        return `<svg viewBox="0 0 64 64" style="${style}"><rect width="64" height="64" fill="${COLORS[color] || COLORS[0]}"/>${ICONS[icon] || ICONS.Helmet}</svg>`;
+      }
+      const editor = el("div", { className: "panel" });
+      $("view-profile").prepend(editor);
+      function drawEditor() {
+        const [icon, color] = String(state.avatar || "Helmet:0").split(":");
+        editor.innerHTML = `<h2>Edit your look</h2><div class="kc-row">${av(state.avatar, 96)}<label>Display name <input id="pname" maxlength="16" style="padding:8px"></label></div><div class="kc-row">${Object.keys(ICONS).map((n) => `<button data-av="${n}:${+color || 0}" aria-label="${n}">${av(n + ":" + (+color || 0), 48)}</button>`).join("")}</div><div class="kc-row">${COLORS.map((c, i) => `<button data-av="${ICONS[icon] ? icon : "Helmet"}:${i}" aria-label="Color ${i + 1}" style="background:${c};width:34px;height:34px"></button>`).join("")}</div><label>Or use your own picture <input type="file" id="pfile" accept="image/*"></label>`;
+        $("pname").value = state.name;
+      }
+      function saveLook() { saveState(); drawEditor(); paint(); showXp(); drawTracks(0, 0); lobby && lobby.track(me()); }
+      editor.onclick = (e) => { const b = e.target.closest("[data-av]"); if (b) { state.avatar = b.dataset.av; saveLook(); } };
+      editor.onchange = (e) => {
+        if (e.target.id === "pname") { state.name = e.target.value.replace(/[<>&"]/g, "").trim() || KC_USER; saveLook(); }
+        if (e.target.id !== "pfile" || !e.target.files[0]) return;
+        const img = new Image();
+        img.onload = () => {
+          const c = el("canvas", { width: 96, height: 96 }), side = Math.min(img.width, img.height);
+          c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 96, 96);
+          state.avatar = c.toDataURL("image/jpeg", 0.8); URL.revokeObjectURL(img.src); saveLook();
+        };
+        img.src = URL.createObjectURL(e.target.files[0]);
+      };
+      drawEditor(); paint();
+      // the old name box duplicates the new Display name field
+      const oldName = editor.nextElementSibling && editor.nextElementSibling.querySelector('input[type="text"]');
+      if (oldName) oldName.parentElement.style.display = "none";
+
+      // Boot & check ?room= invite param
+      applyI18n();
+      resetRace();
+      try {
+        const params = new URLSearchParams(location.search);
+        const roomParam = params.get("room");
+        if (roomParam) {
+          $("join-code-input").value = roomParam.toUpperCase().slice(0, 6);
+          const liveBtn = document.querySelector('[data-view="live"]');
+          if (liveBtn) liveBtn.click();
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
